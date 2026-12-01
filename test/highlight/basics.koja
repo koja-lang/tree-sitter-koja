@@ -86,3 +86,89 @@ test "greets by name"
   #      ^ function.call
   #                                    ^ string
 end
+
+enum Version
+# <- keyword
+#    ^ type.definition
+  HTTP1_0
+  # <- constructor
+  HTTP1_1
+  # <- constructor
+  HTTP2
+  # <- constructor
+  HTTP1_1Required
+  # <- constructor
+end
+
+struct URI
+# <- keyword
+#      ^ type.definition
+  raw: String
+end
+
+enum IO.Error
+# <- keyword
+#    ^ type
+#       ^ type.definition
+  Closed
+  # <- constructor
+end
+
+struct Box<T>
+# <- keyword
+#      ^ type.definition
+#          ^ type.parameter
+  value: T
+  #      ^ type
+  uri: URI
+  #    ^ type
+end
+
+const Duration.ZERO: Int = 0
+# <- keyword
+#     ^ type
+#              ^ constant
+
+alias HTTP.Version
+# <- keyword
+#     ^ type
+#          ^ type
+
+alias Config.DEFAULT_PORT
+# <- keyword
+#     ^ type
+#            ^ constant
+
+fn check_version(v: HTTP.Version) -> Result<URI, IO.Error>
+#                   ^ type
+#                        ^ type
+#                                    ^ type
+#                                           ^ type
+#                                                ^ type
+#                                                   ^ type
+  IO.puts("ok")
+  # <- type
+  #  ^ function.method
+  x = HTTP.Version.HTTP1_1
+  #   ^ type
+  #        ^ type
+  #                ^ constructor
+  y = Result.Ok(MAX_RETRIES)
+  #   ^ type
+  #          ^ constructor
+  #             ^ constant
+  match v
+    HTTP.Version.HTTP1_0 -> Version.HTTP1_0
+    # <- type
+    #    ^ type
+    #            ^ constructor
+    #                       ^ type
+    #                               ^ constructor
+    Version.HTTP1_1Required -> Version.HTTP1_1Required
+    # <- type
+    #       ^ constructor
+    #                          ^ type
+    #                                  ^ constructor
+    _ -> x
+  end
+end

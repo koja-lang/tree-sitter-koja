@@ -136,14 +136,25 @@
 ; ---------------------------------------------------------------------------
 
 (type_identifier) @type
+
+; All-uppercase identifiers of two or more characters are conventional
+; constants (such as `MAX_SIZE` or `PI`). Placed before the structural
+; type, declaration, variant, and pattern rules below so those always win.
+((type_identifier) @constant
+  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
+
 (named_type (type_identifier) @type)
 (generic_type name: (named_type) @type)
 (type_parameter name: (type_identifier) @type.parameter)
 (type_alias_declaration name: (type_identifier) @type.definition)
 
+(struct_declaration owner: (type_identifier) @type)
 (struct_declaration name: (type_identifier) @type.definition)
+(enum_declaration owner: (type_identifier) @type)
 (enum_declaration name: (type_identifier) @type.definition)
+(builtin_declaration owner: (type_identifier) @type)
 (builtin_declaration name: (type_identifier) @type.definition)
+(protocol_declaration owner: (type_identifier) @type)
 (protocol_declaration name: (type_identifier) @type.definition)
 (enum_variant name: (type_identifier) @constructor)
 
@@ -163,12 +174,14 @@
 (protocol_method name: (identifier) @function)
 
 (call callee: (identifier) @function.call)
+(method_call receiver: (type_identifier) @type)
 (method_call method: (identifier) @function.method)
 
 (function_reference) @function
 
 ; `alias Test.require as req` binds a package function. The last path
 ; segment is the function and the local name takes its case.
+(alias_path (type_identifier) @type . ".")
 (alias_path (identifier) @function .)
 (alias_declaration local_name: (identifier) @function)
 
@@ -194,13 +207,9 @@
 ; Constants
 ; ---------------------------------------------------------------------------
 
+(const_declaration owner: (type_identifier) @type)
 (const_declaration name: (identifier) @constant)
 (const_declaration name: (type_identifier) @constant)
-
-; All-uppercase identifiers used as expressions are conventional constants
-; (e.g. `MAX_SIZE`, `PI`); `type_identifier` covers them via the lexer.
-((type_identifier) @constant
-  (#match? @constant "^[A-Z][A-Z0-9_]*$"))
 
 ; ---------------------------------------------------------------------------
 ; Constructors and enum patterns
@@ -209,9 +218,9 @@
 (constructor_pattern name: (type_identifier) @constructor)
 (struct_pattern type: (type_identifier) @type)
 (struct_construction type: (named_type) @type)
-(enum_construction
-  type: (_) @type
-  variant: (type_identifier) @constructor)
+(enum_construction type: (type_identifier) @type)
+(enum_construction variant: (type_identifier) @constructor)
+(enum_pattern type: (type_identifier) @type)
 (enum_pattern variant: (type_identifier) @constructor)
 
 ; ---------------------------------------------------------------------------
