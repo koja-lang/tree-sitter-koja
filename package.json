@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-koja",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Tree-sitter grammar for the Koja programming language",
   "keywords": [
     "parser",
