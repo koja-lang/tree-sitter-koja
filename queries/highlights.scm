@@ -101,6 +101,7 @@
   "<>"
   "|"
   "&"
+  "?"
 ] @operator
 
 "not" @keyword
@@ -128,6 +129,9 @@
   ":"
   "@"
 ] @punctuation.delimiter
+
+; The ternary `:` pairs with `?`, so it is an operator, not a delimiter.
+(ternary_expression ":" @operator)
 
 "end" @keyword
 

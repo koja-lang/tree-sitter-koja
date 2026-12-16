@@ -302,3 +302,64 @@ end
                 (binary_expression
                   (identifier)
                   (integer))))))))))
+
+==================
+typed short closure parameters
+==================
+
+fn f(list: List<Int>) -> Int
+  shifted = list.map((x: Int) -> x + 5)
+  list.reduce(0, (acc: Int, x) -> acc + x)
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (generic_type
+          (named_type
+            (type_identifier))
+          (type_arguments
+            (named_type
+              (type_identifier))))))
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (assignment
+        (identifier)
+        (method_call
+          (identifier)
+          (identifier)
+          (argument_list
+            (argument
+              (short_closure
+                (closure_param
+                  (identifier)
+                  (named_type
+                    (type_identifier)))
+                (binary_expression
+                  (identifier)
+                  (integer)))))))
+      (expression_statement
+        (method_call
+          (identifier)
+          (identifier)
+          (argument_list
+            (argument
+              (integer))
+            (argument
+              (short_closure
+                (closure_param
+                  (identifier)
+                  (named_type
+                    (type_identifier)))
+                (closure_param
+                  (identifier))
+                (binary_expression
+                  (identifier)
+                  (identifier))))))))))
