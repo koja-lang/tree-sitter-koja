@@ -2,7 +2,7 @@
 operator precedence layers
 ==================
 
-fn f(a: Int, b: Int, c: Int, d: Int, e: Bool) -> Bool
+def f(a: Int, b: Int, c: Int, d: Int, e: Bool) -> Bool
   a + b * c == d and e
 end
 
@@ -52,7 +52,7 @@ end
 unary operators
 ==================
 
-fn f(x: Int, flag: Bool) -> Bool
+def f(x: Int, flag: Bool) -> Bool
   y = -x
   not flag
 end
@@ -87,7 +87,7 @@ end
 string concat operator
 ==================
 
-fn f(a: String, b: String) -> String
+def f(a: String, b: String) -> String
   a <> ", " <> b
 end
 
@@ -120,7 +120,7 @@ end
 ternary inline
 ==================
 
-fn f(x: Int) -> String
+def f(x: Int) -> String
   x > 0 ? "pos" : "neg"
 end
 
@@ -150,7 +150,7 @@ end
 ternary wrapped with leading operators
 ==================
 
-fn f(x: Int) -> String
+def f(x: Int) -> String
   x > 0
     ? "pos"
     : "neg"
@@ -182,7 +182,7 @@ end
 method chain with leading-dot continuation
 ==================
 
-fn f(text: String) -> String
+def f(text: String) -> String
   text
     .trim()
     .downcase()
@@ -223,7 +223,7 @@ end
 field access and method call
 ==================
 
-fn f(p: Point) -> Int
+def f(p: Point) -> Int
   p.x + p.distance()
 end
 
@@ -255,7 +255,7 @@ end
 static call on type
 ==================
 
-fn f() -> List<Int>
+def f() -> List<Int>
   List.new()
 end
 
@@ -278,3 +278,26 @@ end
           (type_identifier)
           (identifier)
           (argument_list))))))
+
+==================
+discard assignment
+==================
+
+_ = count()
+_: Int = count()
+
+---
+
+(source_file
+  (assignment
+    (wildcard)
+    (call
+      (identifier)
+      (argument_list)))
+  (assignment
+    (wildcard)
+    (named_type
+      (type_identifier))
+    (call
+      (identifier)
+      (argument_list))))

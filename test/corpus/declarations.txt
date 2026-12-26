@@ -162,7 +162,7 @@ end
 
 builtin Set<T>
   @intrinsic
-  fn size(self) -> Int
+  def size(self) -> Int
 end
 
 ---
@@ -191,9 +191,9 @@ protocol with signature and default implementation
 ==================
 
 protocol Display
-  fn display(self) -> String
+  def display(self) -> String
 
-  fn shout(self) -> String
+  def shout(self) -> String
     self.display()
   end
 end
@@ -229,7 +229,7 @@ impl protocol for target
 ==================
 
 impl Display for Point
-  fn display(self) -> String
+  def display(self) -> String
     "Point(#{self.x}, #{self.y})"
   end
 end
@@ -266,7 +266,7 @@ extend block
 ==================
 
 extend Point
-  fn origin() -> Self
+  def origin() -> Self
     Point{x: 0, y: 0}
   end
 end
@@ -385,7 +385,7 @@ qualified const and protocol at top level
 const Duration.ZERO: Duration = Duration{micros: 0}
 
 protocol Date.Format
-  fn write(self, date: Date) -> String
+  def write(self, date: Date) -> String
 end
 
 ---
@@ -421,12 +421,12 @@ end
 nested and generic trait bounds
 ==================
 
-fn encode<T: JSON.Encoding & Debug>(body: T) -> String
+def encode<T: JSON.Encoding & Debug>(body: T) -> String
   body.to_string()
 end
 
 impl Equality for List<T: Equality>
-  fn equals?(self, other: List<T>) -> Bool
+  def equals?(self, other: List<T>) -> Bool
     true
   end
 end

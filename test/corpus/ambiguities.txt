@@ -2,7 +2,7 @@
 unit parameter list versus unit literal body
 ==================
 
-fn f()
+def f()
   ()
 end
 
@@ -21,11 +21,11 @@ bodyless protocol signature followed by default implementation
 ==================
 
 protocol Lifecycle
-  fn stop(self) -> Int
-  fn restart(self) -> Int
+  def stop(self) -> Int
+  def restart(self) -> Int
     self.stop()
   end
-  fn pause(self) -> Int
+  def pause(self) -> Int
 end
 
 ---
@@ -65,7 +65,7 @@ end
 method call on type path versus enum construction
 ==================
 
-fn f() -> Int
+def f() -> Int
   socket = Net.TCPSocket.connect("localhost", 80)
   reason = Process.StopReason.Normal
   0
@@ -106,7 +106,7 @@ end
 match arm body ends flush against next arm and end
 ==================
 
-fn f(x: Int) -> Int
+def f(x: Int) -> Int
   match x
     0 ->
       a = 1
@@ -159,7 +159,7 @@ bare impl without for is rejected
 ==================
 
 impl Point
-  fn x(self) -> Int
+  def x(self) -> Int
     1
   end
 end

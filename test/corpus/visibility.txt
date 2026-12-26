@@ -45,7 +45,7 @@ priv protocol
 ==================
 
 priv protocol Display
-  fn display(self) -> String
+  def display(self) -> String
 end
 
 ---
@@ -94,7 +94,7 @@ priv type Score = Int
 priv function
 ==================
 
-priv fn helper(x: Int) -> Int
+priv def helper(x: Int) -> Int
   x
 end
 
@@ -121,7 +121,7 @@ annotated priv extern function
 
 struct FFI
   @extern "C"
-  priv fn add_numbers(a: Int32, b: Int32) -> Int32
+  priv def add_numbers(a: Int32, b: Int32) -> Int32
 end
 
 ---

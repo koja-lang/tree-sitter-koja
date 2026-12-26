@@ -2,7 +2,7 @@
 literal and negative literal patterns
 ==================
 
-fn f(x: Int) -> String
+def f(x: Int) -> String
   match x
     0 -> "zero"
     -1 -> "neg"
@@ -51,7 +51,7 @@ end
 typed binding pattern
 ==================
 
-fn f(x: Pet) -> String
+def f(x: Pet) -> String
   match x
     cat: Cat -> cat.name
     dog: Dog -> dog.name
@@ -102,7 +102,7 @@ end
 enum patterns with two and three path segments
 ==================
 
-fn f(reason: Process.StopReason) -> Int
+def f(reason: Process.StopReason) -> Int
   match reason
     StopReason.Normal -> 0
     Process.StopReason.Shutdown -> 1
@@ -149,7 +149,7 @@ end
 struct pattern
 ==================
 
-fn f(p: Point) -> Int
+def f(p: Point) -> Int
   match p
     Point{x: 0, y: y} -> y
     Point{x: x, y: _} -> x
@@ -206,7 +206,7 @@ end
 bare constructor shorthand
 ==================
 
-fn f(color: Color) -> Int
+def f(color: Color) -> Int
   match color
     Red -> 0
     Green(shade) -> shade
@@ -251,7 +251,7 @@ end
 list pattern
 ==================
 
-fn f(items: List<Int>) -> Int
+def f(items: List<Int>) -> Int
   match items
     [] -> 0
     [head] -> head
@@ -311,7 +311,7 @@ end
 binary pattern with size and modifiers
 ==================
 
-fn f(data: Binary) -> Int
+def f(data: Binary) -> Int
   match data
     <<version::8 unsigned big, rest::16>> -> version
     <<_::8>> -> 0

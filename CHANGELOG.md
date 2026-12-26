@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A wildcard closure parameter can take a type (`(acc: Int, _: Int) -> acc`).
+- `def` highlights as a keyword.
+
+### Changed
+
+- Function declarations use the `def` keyword of Koja 0.22. The declaration nodes keep their names and fields.
+- `closure` is `fn params -> body end`. The head is one bare parameter, a parenthesized list, or nothing, and it uses the `parameters` field.
+- `function_type` is `(A, B -> R ! E)`. The parameter types are direct children, and the `return_type` and `error_type` fields hold `return_type` and `error_type` nodes.
+- `rescue_expression` closes with `end`, and its `handler` field holds a `block`.
+
+### Fixed
+
+- An annotated discard (`_: Int = expr`) parses.
+
+### Removed
+
+- The `fn name(...)` declaration form, the `fn (A) -> R` function type, the return type on a block closure, and `rescue` with no `end`, all removed from the language in Koja 0.22.
+- The `fn_type_parameter` node.
+
 ## [0.6.2] - 2026-12-16
 
 ### Fixed

@@ -2,7 +2,7 @@
 struct construction inline and multiline
 ==================
 
-fn f() -> Config
+def f() -> Config
   small = Point{x: 1, y: 2}
 
   Config{
@@ -51,7 +51,7 @@ end
 enum construction unit, tuple, and struct
 ==================
 
-fn f() -> Shape
+def f() -> Shape
   a: Option<Int> = Option.None
   b = Option.Some(5)
   Shape.Pixel{x: 1, y: 2}
@@ -100,7 +100,7 @@ end
 list and map literals
 ==================
 
-fn f() -> Int
+def f() -> Int
   numbers = [1, 2, 3]
   empty_list = []
   scores = ["alice": 10, "bob": 20]
@@ -146,7 +146,7 @@ end
 binary literal with segments
 ==================
 
-fn f(payload: Binary) -> Binary
+def f(payload: Binary) -> Binary
   <<0xFF::8, payload, 7::16 big>>
 end
 
@@ -180,7 +180,7 @@ end
 numeric literal forms
 ==================
 
-fn f() -> Float
+def f() -> Float
   hex = 0xFF
   bits = 0b1010
   big = 1_000_000
