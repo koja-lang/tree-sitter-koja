@@ -487,3 +487,30 @@ end
       (block
         (expression_statement
           (boolean))))))
+
+==================
+enum variant types with a trailing comma
+==================
+
+enum Shape
+  Rect(Int, Int,)
+  Circle(
+    Float,
+  )
+end
+
+---
+
+(source_file
+  (enum_declaration
+    (type_identifier)
+    (enum_variant
+      (type_identifier)
+      (named_type
+        (type_identifier))
+      (named_type
+        (type_identifier)))
+    (enum_variant
+      (type_identifier)
+      (named_type
+        (type_identifier)))))

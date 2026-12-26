@@ -624,3 +624,48 @@ end
               (integer))
             (argument
               (string))))))))
+
+==================
+closure parameters with a trailing comma
+==================
+
+def f() -> Int
+  add = fn (a, b,) -> a + b end
+  apply((a, b,) -> a + b)
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (assignment
+        (identifier)
+        (closure
+          (closure_param
+            (identifier))
+          (closure_param
+            (identifier))
+          (block
+            (expression_statement
+              (binary_expression
+                (identifier)
+                (identifier))))))
+      (expression_statement
+        (call
+          (identifier)
+          (argument_list
+            (argument
+              (short_closure
+                (closure_param
+                  (identifier))
+                (closure_param
+                  (identifier))
+                (binary_expression
+                  (identifier)
+                  (identifier))))))))))

@@ -97,7 +97,6 @@
   "-="
   "*="
   "/="
-  "%="
   "->"
   "<>"
   "|"
@@ -171,7 +170,6 @@
 ; ---------------------------------------------------------------------------
 
 (function_declaration name: (identifier) @function)
-(priv_function name: (identifier) @function)
 (extern_function_declaration name: (identifier) @function)
 (protocol_method name: (identifier) @function)
 

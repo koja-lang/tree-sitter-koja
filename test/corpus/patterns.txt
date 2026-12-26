@@ -358,3 +358,75 @@ end
             (block
               (expression_statement
                 (integer)))))))))
+
+==================
+patterns with a trailing comma
+==================
+
+def f(value: Shape) -> Int
+  match value
+    [a, b,] -> 1
+    Shape.Rect(w, h,) -> 2
+    Some(x,) -> 3
+    <<a, b,>> -> 4
+  end
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (named_type
+          (type_identifier))))
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_arm
+            (or_pattern
+              (list_pattern
+                (binding_pattern
+                  (identifier))
+                (binding_pattern
+                  (identifier))))
+            (block
+              (expression_statement
+                (integer))))
+          (match_arm
+            (or_pattern
+              (enum_pattern
+                (type_identifier)
+                (type_identifier)
+                (binding_pattern
+                  (identifier))
+                (binding_pattern
+                  (identifier))))
+            (block
+              (expression_statement
+                (integer))))
+          (match_arm
+            (or_pattern
+              (constructor_pattern
+                (type_identifier)
+                (binding_pattern
+                  (identifier))))
+            (block
+              (expression_statement
+                (integer))))
+          (match_arm
+            (or_pattern
+              (binary_pattern
+                (binary_segment
+                  (identifier))
+                (binary_segment
+                  (identifier))))
+            (block
+              (expression_statement
+                (integer)))))))))

@@ -208,3 +208,78 @@ end
         (integer))
       (expression_statement
         (float)))))
+
+==================
+uppercase hex and binary prefixes
+==================
+
+def f() -> Int
+  hex = 0XFF
+  0B1010
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (assignment
+        (identifier)
+        (integer))
+      (expression_statement
+        (integer)))))
+
+==================
+enum tuple construction with a trailing comma
+==================
+
+def f() -> Shape
+  Shape.Rect(1, 2,)
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (expression_statement
+        (enum_construction
+          (type_identifier)
+          (type_identifier)
+          (integer)
+          (integer))))))
+
+==================
+binary literal with a trailing comma
+==================
+
+def f() -> Binary
+  <<1, 2,>>
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (expression_statement
+        (binary_literal
+          (binary_segment
+            (integer))
+          (binary_segment
+            (integer)))))))

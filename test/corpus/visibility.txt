@@ -101,7 +101,7 @@ end
 ---
 
 (source_file
-  (priv_function
+  (function_declaration
     (identifier)
     (parameters
       (parameter
