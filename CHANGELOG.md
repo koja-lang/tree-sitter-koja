@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-27
 
 ### Added
 
@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `def` highlights as a keyword.
 - A trailing comma parses in enum variant types (`Rect(Int, Int,)`), enum tuple construction, closure parameter lists, list patterns, enum tuple patterns, constructor patterns, and binary literals and patterns.
 - A parenthesized closure parameter list can break across lines.
+- The type list of an enum variant can start on the line after the `(`.
 - Integer literals accept the uppercase prefixes `0X` and `0B`.
 
 ### Changed
@@ -30,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The `fn name(...)` declaration form, the `fn (A) -> R` function type, the return type on a block closure, and `rescue` with no `end`, all removed from the language in Koja 0.22.
+- The `fn name(...)` declaration form, the `fn (A) -> R` function type, the block closure with no arrow (`fn (x) x + 1 end`), the return type on a block closure, and `rescue` with no `end`, all removed from the language in Koja 0.22.
 - The `fn_type_parameter` node.
 - The `priv_function` node. Query `function_declaration` for every function with a body.
 - The `%=` operator, the `\0` string escape, the `!` identifier suffix, and a lone comma in a brace list (`Point{,}`). None of them is Koja syntax.
@@ -123,6 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial public release, tracking Koja 0.12.0 syntax.
 
+[0.7.0]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.5.0...v0.6.0
