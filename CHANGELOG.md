@@ -18,10 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Function declarations use the `def` keyword of Koja 0.22. The declaration nodes keep their names and fields.
-- `closure` is `fn params -> body end`. The head is one bare parameter, a parenthesized list, or nothing, and it uses the `parameters` field.
-- `function_type` is `(A, B -> R ! E)`. The parameter types are direct children, and the `return_type` and `error_type` fields hold `return_type` and `error_type` nodes.
-- `rescue_expression` closes with `end`, and its `handler` field holds a `block`.
+- **Breaking change.** Function declarations use the `def` keyword of Koja 0.22. The declaration nodes keep their names and fields.
+- **Breaking change.** `closure` is `fn params -> body end`. The head is one bare parameter, a parenthesized list, or nothing, and it uses the `parameters` field.
+- **Breaking change.** `function_type` is `(A, B -> R ! E)`. The parameter types are direct children, and the `return_type` and `error_type` fields hold `return_type` and `error_type` nodes.
+- **Breaking change.** `rescue_expression` closes with `end`, and its `handler` field holds a `block`.
 - `function_declaration` takes an optional `priv`, so `priv def` is a `function_declaration` node.
 - An identifier can hold `?` at any position after its first character, the same as in the Koja lexer.
 
@@ -31,10 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The `fn name(...)` declaration form, the `fn (A) -> R` function type, the block closure with no arrow (`fn (x) x + 1 end`), the return type on a block closure, and `rescue` with no `end`, all removed from the language in Koja 0.22.
-- The `fn_type_parameter` node.
-- The `priv_function` node. Query `function_declaration` for every function with a body.
-- The `%=` operator, the `\0` string escape, the `!` identifier suffix, and a lone comma in a brace list (`Point{,}`). None of them is Koja syntax.
+- **Breaking change.** The `fn name(...)` declaration form, the `fn (A) -> R` function type, the block closure with no arrow (`fn (x) x + 1 end`), the return type on a block closure, and `rescue` with no `end`, all removed from the language in Koja 0.22.
+- **Breaking change.** The `fn_type_parameter` node.
+- **Breaking change.** The `priv_function` node. Query `function_declaration` for every function with a body.
+- **Breaking change.** The `%=` operator, the `\0` string escape, the `!` identifier suffix, and a lone comma in a brace list (`Point{,}`). None of them is Koja syntax.
 
 ## [0.6.2] - 2026-12-16
 
