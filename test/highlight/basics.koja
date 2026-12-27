@@ -16,11 +16,11 @@ extend Config
 # <- keyword
   @doc "Checks the configured host."
   # <- attribute
-  fn check?(self, limit: Int) -> Bool
+  def check?(self, limit: Int) -> Bool
   # <- keyword
-  #  ^ function
-  #          ^ variable.builtin
-  #                ^ variable.parameter
+  #   ^ function
+  #           ^ variable.builtin
+  #                 ^ variable.parameter
     limit > 0 and self.host.contains?("x")
     #         ^ keyword
     #                  ^ property
@@ -29,38 +29,48 @@ extend Config
   # <- keyword
 end
 
-fn greet(name: String) -> String
+def greet(name: String) -> String
 # <- keyword
-#  ^ function
+#   ^ function
   "hello #{name}!"
   # <- string
   #      ^ punctuation.special
 end
 
-fn load(path: String) -> Config ! LoadError | String
+def load(path: String) -> Config ! LoadError | String
 # <- keyword
-#                               ^ operator
-#                                 ^ type
-#                                           ^ operator
+#                                ^ operator
+#                                  ^ type
+#                                            ^ operator
   config = try read(path)
   #        ^ keyword
   #            ^ function.call
   config
 end
 
-fn store(config: Config) ! String
-#                        ^ operator
-  written = save(config) rescue _ -> fail "cannot save"
+def store(config: Config) ! String
+#                         ^ operator
+  written = save(config) rescue _ -> fail "cannot save" end
   #                      ^ keyword
   #                                  ^ keyword
   written
+end
+
+def scale(values: List<Int>, by: (Int -> Int ! String)) -> List<Int>
+#                                 ^ type
+#                                     ^ operator
+#                                            ^ operator
+  values.map(fn value -> by(value) end)
+  #          ^ keyword
+  #             ^ variable.parameter
+  #                                ^ keyword
 end
 
 builtin Duration
 # <- keyword
 #       ^ type.definition
   @intrinsic
-  fn millis(self) -> Int
+  def millis(self) -> Int
 end
 
 struct App: Greeter, Description
@@ -139,13 +149,13 @@ alias Config.DEFAULT_PORT
 #     ^ type
 #            ^ constant
 
-fn check_version(v: HTTP.Version) -> Result<URI, IO.Error>
-#                   ^ type
-#                        ^ type
-#                                    ^ type
-#                                           ^ type
-#                                                ^ type
-#                                                   ^ type
+def check_version(v: HTTP.Version) -> Result<URI, IO.Error>
+#                    ^ type
+#                         ^ type
+#                                     ^ type
+#                                            ^ type
+#                                                 ^ type
+#                                                    ^ type
   IO.puts("ok")
   # <- type
   #  ^ function.method

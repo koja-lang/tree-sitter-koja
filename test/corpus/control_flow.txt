@@ -2,7 +2,7 @@
 if with else
 ==================
 
-fn f(x: Int) -> Int
+def f(x: Int) -> Int
   if x > 0
     x
   else
@@ -41,7 +41,7 @@ end
 while loop
 ==================
 
-fn f(n: Int) -> Int
+def f(n: Int) -> Int
   total = 0
 
   while total < n
@@ -84,7 +84,7 @@ end
 loop with break
 ==================
 
-fn f() -> Int
+def f() -> Int
   loop
     break
   end
@@ -113,7 +113,7 @@ end
 for in
 ==================
 
-fn f(items: List<Int>) -> Int
+def f(items: List<Int>) -> Int
   total = 0
 
   for item in items
@@ -160,7 +160,7 @@ end
 match with guard and multi-statement body
 ==================
 
-fn f(x: Option<Int>) -> String
+def f(x: Option<Int>) -> String
   match x
     Option.Some(v) when v > 5 -> "big"
 
@@ -223,7 +223,7 @@ end
 match with or-pattern arm
 ==================
 
-fn f(x: Int) -> String
+def f(x: Int) -> String
   match x
     1 | 2 | 3 -> "small"
     _ -> "big"
@@ -266,7 +266,7 @@ end
 cond with else
 ==================
 
-fn f(n: Int) -> String
+def f(n: Int) -> String
   cond
     n > 100 -> "big"
     n > 10 -> "medium"
@@ -313,7 +313,7 @@ end
 receive with after
 ==================
 
-fn f(self) -> StopReason
+def f(self) -> StopReason
   receive
     event: Lifecycle ->
       StopReason.Shutdown
@@ -365,7 +365,7 @@ end
 spawn
 ==================
 
-fn f(config: Config) -> Int
+def f(config: Config) -> Int
   ref = spawn MyServer.start(config)
   1
 end

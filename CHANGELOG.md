@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-27
+
+### Added
+
+- A wildcard closure parameter can take a type (`(acc: Int, _: Int) -> acc`).
+- `def` highlights as a keyword.
+- A trailing comma parses in enum variant types (`Rect(Int, Int,)`), enum tuple construction, closure parameter lists, list patterns, enum tuple patterns, constructor patterns, and binary literals and patterns.
+- A parenthesized closure parameter list can break across lines.
+- The type list of an enum variant can start on the line after the `(`.
+- Integer literals accept the uppercase prefixes `0X` and `0B`.
+
+### Changed
+
+- **Breaking change.** Function declarations use the `def` keyword of Koja 0.22. The declaration nodes keep their names and fields.
+- **Breaking change.** `closure` is `fn params -> body end`. The head is one bare parameter, a parenthesized list, or nothing, and it uses the `parameters` field.
+- **Breaking change.** `function_type` is `(A, B -> R ! E)`. The parameter types are direct children, and the `return_type` and `error_type` fields hold `return_type` and `error_type` nodes.
+- **Breaking change.** `rescue_expression` closes with `end`, and its `handler` field holds a `block`.
+- `function_declaration` takes an optional `priv`, so `priv def` is a `function_declaration` node.
+- An identifier can hold `?` at any position after its first character, the same as in the Koja lexer.
+
+### Fixed
+
+- An annotated discard (`_: Int = expr`) parses.
+
+### Removed
+
+- **Breaking change.** The `fn name(...)` declaration form, the `fn (A) -> R` function type, the block closure with no arrow (`fn (x) x + 1 end`), the return type on a block closure, and `rescue` with no `end`, all removed from the language in Koja 0.22.
+- **Breaking change.** The `fn_type_parameter` node.
+- **Breaking change.** The `priv_function` node. Query `function_declaration` for every function with a body.
+- **Breaking change.** The `%=` operator, the `\0` string escape, the `!` identifier suffix, and a lone comma in a brace list (`Point{,}`). None of them is Koja syntax.
+
 ## [0.6.2] - 2026-12-16
 
 ### Fixed
@@ -93,6 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial public release, tracking Koja 0.12.0 syntax.
 
+[0.7.0]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/koja-lang/tree-sitter-koja/compare/v0.5.0...v0.6.0

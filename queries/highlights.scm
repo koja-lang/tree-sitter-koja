@@ -34,6 +34,7 @@
   "as"
   "builtin"
   "const"
+  "def"
   "enum"
   "extend"
   "fn"
@@ -96,7 +97,6 @@
   "-="
   "*="
   "/="
-  "%="
   "->"
   "<>"
   "|"
@@ -162,9 +162,6 @@
 (protocol_declaration name: (type_identifier) @type.definition)
 (enum_variant name: (type_identifier) @constructor)
 
-; Function-pointer type keyword
-(function_type "fn" @keyword)
-
 ; The `!` error channel separator in signatures
 (error_type "!" @operator)
 
@@ -173,7 +170,6 @@
 ; ---------------------------------------------------------------------------
 
 (function_declaration name: (identifier) @function)
-(priv_function name: (identifier) @function)
 (extern_function_declaration name: (identifier) @function)
 (protocol_method name: (identifier) @function)
 

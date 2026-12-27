@@ -2,7 +2,7 @@
 leading and continuation in condition
 ==================
 
-fn f(a: Bool, b: Bool, c: Bool) -> Int
+def f(a: Bool, b: Bool, c: Bool) -> Int
   if a and b
     and c
 
@@ -54,7 +54,7 @@ end
 leading or continuation in statement position
 ==================
 
-fn private_key?(text: String) -> Bool
+def private_key?(text: String) -> Bool
   text.contains?("BEGIN PRIVATE KEY")
     or text.contains?("BEGIN RSA PRIVATE KEY")
     or text.contains?("BEGIN EC PRIVATE KEY")
@@ -102,7 +102,7 @@ end
 trailing operator continuation still parses
 ==================
 
-fn f(a: Bool, b: Bool) -> Bool
+def f(a: Bool, b: Bool) -> Bool
   a and
     b
 end
@@ -135,7 +135,7 @@ end
 line starting with and-prefixed identifier is a new statement
 ==================
 
-fn f(x: Int) -> Int
+def f(x: Int) -> Int
   a = x
   and_more = a
   or_else(and_more)

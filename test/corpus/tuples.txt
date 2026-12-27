@@ -48,7 +48,7 @@ x = (1)
 tuple type annotation
 ==================
 
-fn f(entry: (Int, String)) -> (Int, String)
+def f(entry: (Int, String)) -> (Int, String)
   entry
 end
 
@@ -79,7 +79,7 @@ end
 tuple in union type
 ==================
 
-fn f(x: (Int, String) | NotFound) -> Int
+def f(x: (Int, String) | NotFound) -> Int
   0
 end
 

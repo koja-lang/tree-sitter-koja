@@ -2,7 +2,7 @@
 string escapes
 ==================
 
-fn f() -> String
+def f() -> String
   "line one\nline \"two\"\t\\"
 end
 
@@ -28,7 +28,7 @@ end
 interpolation with format spec
 ==================
 
-fn f(name: String, count: Int) -> String
+def f(name: String, count: Int) -> String
   "hello #{name}, you have #{count:>8} messages"
 end
 
@@ -62,7 +62,7 @@ end
 multiline string with interpolation
 ==================
 
-fn f(host: String) -> String
+def f(host: String) -> String
   """
   GET / HTTP/1.1
   Host: #{host}
@@ -93,7 +93,7 @@ comment versus interpolation
 ==================
 
 # A leading comment mentions #{interpolation} harmlessly.
-fn f(x: Int) -> String
+def f(x: Int) -> String
   # bare comment
   "#{x}" # trailing comment
 end

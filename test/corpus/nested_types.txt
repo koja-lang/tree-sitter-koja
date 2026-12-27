@@ -36,7 +36,7 @@ struct Owner
     Beta(Int)
   end
 
-  fn double(self) -> Int
+  def double(self) -> Int
     self.x * 2
   end
 end
@@ -139,7 +139,7 @@ struct Date
   day: Int
 
   protocol Format
-    fn write(self, date: Date) -> String
+    def write(self, date: Date) -> String
   end
 
   const UNIX_EPOCH = Date{day: 1}

@@ -2,7 +2,7 @@
 generic function with trait bounds
 ==================
 
-fn insert<T: Hash & Equality>(item: T) -> Bool
+def insert<T: Hash & Equality>(item: T) -> Bool
   true
 end
 
@@ -34,7 +34,7 @@ end
 default parameter value
 ==================
 
-fn greet(name: String, punctuation: String = "!") -> String
+def greet(name: String, punctuation: String = "!") -> String
   name <> punctuation
 end
 
@@ -67,7 +67,7 @@ self receiver
 ==================
 
 extend Point
-  fn distance(self) -> Int
+  def distance(self) -> Int
     self.x * self.x + self.y * self.y
   end
 end
@@ -109,7 +109,7 @@ wrapped signature breaks before return arrow
 
 struct FFI
   @extern "C"
-  fn very_long_external_call(alpha: Int64, bravo: Int64, charlie: Int64)
+  def very_long_external_call(alpha: Int64, bravo: Int64, charlie: Int64)
     -> Int64
 end
 
@@ -166,10 +166,10 @@ g = &Point.translate/3
       arity: (integer))))
 
 ==================
-block closure with return type
+block closure with a parameter list
 ==================
 
-add = fn (a: Int, b: Int) -> Int
+add = fn (a: Int, b: Int) ->
   a + b
 end
 
@@ -187,9 +187,6 @@ end
         (identifier)
         (named_type
           (type_identifier)))
-      (return_type
-        (named_type
-          (type_identifier)))
       (block
         (expression_statement
           (binary_expression
@@ -197,14 +194,104 @@ end
             (identifier)))))))
 
 ==================
+block closure heads
+==================
+
+double = fn x -> x * 2 end
+answer = fn -> 42 end
+ignore = fn _ -> 0 end
+typed = fn (_: Int) -> 0 end
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (closure
+      (closure_param
+        (identifier))
+      (block
+        (expression_statement
+          (binary_expression
+            (identifier)
+            (integer))))))
+  (assignment
+    (identifier)
+    (closure
+      (block
+        (expression_statement
+          (integer)))))
+  (assignment
+    (identifier)
+    (closure
+      (closure_param
+        (wildcard))
+      (block
+        (expression_statement
+          (integer)))))
+  (assignment
+    (identifier)
+    (closure
+      (closure_param
+        (wildcard)
+        (named_type
+          (type_identifier)))
+      (block
+        (expression_statement
+          (integer))))))
+
+==================
+block closure as a call argument
+==================
+
+def show(names: List<String>)
+  names.each(fn name ->
+    IO.puts(name)
+  end)
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (generic_type
+          (named_type
+            (type_identifier))
+          (type_arguments
+            (named_type
+              (type_identifier))))))
+    (block
+      (expression_statement
+        (method_call
+          (identifier)
+          (identifier)
+          (argument_list
+            (argument
+              (closure
+                (closure_param
+                  (identifier))
+                (block
+                  (expression_statement
+                    (method_call
+                      (type_identifier)
+                      (identifier)
+                      (argument_list
+                        (argument
+                          (identifier))))))))))))))
+
+==================
 short closures
 ==================
 
-fn apply(f: fn (Int) -> Int, x: Int) -> Int
-  doubled = x -> x * 2
-  summed = (a, b) -> a + b
-  ignored = _ -> 0
-  f(x)
+def apply(f: (Int -> Int), list: List<Int>) -> Int
+  doubled = list.map(x -> x * 2)
+  total = list.reduce(0, (acc, x) -> acc + x)
+  list.each(_ -> f(0))
+  run(() -> f(1))
 end
 
 ---
@@ -216,55 +303,84 @@ end
       (parameter
         (identifier)
         (function_type
-          (fn_type_parameter
-            (named_type
-              (type_identifier)))
           (named_type
-            (type_identifier))))
+            (type_identifier))
+          (return_type
+            (named_type
+              (type_identifier)))))
       (parameter
         (identifier)
-        (named_type
-          (type_identifier))))
+        (generic_type
+          (named_type
+            (type_identifier))
+          (type_arguments
+            (named_type
+              (type_identifier))))))
     (return_type
       (named_type
         (type_identifier)))
     (block
       (assignment
         (identifier)
-        (short_closure
-          (closure_param
-            (identifier))
-          (binary_expression
-            (identifier)
-            (integer))))
+        (method_call
+          (identifier)
+          (identifier)
+          (argument_list
+            (argument
+              (short_closure
+                (closure_param
+                  (identifier))
+                (binary_expression
+                  (identifier)
+                  (integer)))))))
       (assignment
         (identifier)
-        (short_closure
-          (closure_param
-            (identifier))
-          (closure_param
-            (identifier))
-          (binary_expression
-            (identifier)
-            (identifier))))
-      (assignment
-        (identifier)
-        (short_closure
-          (closure_param
-            (wildcard))
-          (integer)))
+        (method_call
+          (identifier)
+          (identifier)
+          (argument_list
+            (argument
+              (integer))
+            (argument
+              (short_closure
+                (closure_param
+                  (identifier))
+                (closure_param
+                  (identifier))
+                (binary_expression
+                  (identifier)
+                  (identifier)))))))
+      (expression_statement
+        (method_call
+          (identifier)
+          (identifier)
+          (argument_list
+            (argument
+              (short_closure
+                (closure_param
+                  (wildcard))
+                (call
+                  (identifier)
+                  (argument_list
+                    (argument
+                      (integer)))))))))
       (expression_statement
         (call
           (identifier)
           (argument_list
             (argument
-              (identifier))))))))
+              (short_closure
+                (call
+                  (identifier)
+                  (argument_list
+                    (argument
+                      (integer))))))))))))
 
 ==================
 trailing closure argument
 ==================
 
-fn f(list: List<Int>) -> List<Int>
+def f(list: List<Int>) -> List<Int>
   list.map(x -> x * 2)
 end
 
@@ -307,9 +423,9 @@ end
 typed short closure parameters
 ==================
 
-fn f(list: List<Int>) -> Int
+def f(list: List<Int>) -> Int
   shifted = list.map((x: Int) -> x + 5)
-  list.reduce(0, (acc: Int, x) -> acc + x)
+  list.reduce(0, (acc: Int, _: Int) -> acc + 1)
 end
 
 ---
@@ -358,6 +474,196 @@ end
                   (identifier)
                   (named_type
                     (type_identifier)))
+                (closure_param
+                  (wildcard)
+                  (named_type
+                    (type_identifier)))
+                (binary_expression
+                  (identifier)
+                  (integer))))))))))
+
+==================
+function types
+==================
+
+struct Handlers
+  compare: (Int, String -> Bool)
+  make: (-> Int)
+  unpack: ((Int, Bool) -> Int)
+  parse: (String -> Int ! ParseError)
+  write: (String -> ! WriteError)
+end
+
+---
+
+(source_file
+  (struct_declaration
+    (type_identifier)
+    (struct_field
+      (identifier)
+      (function_type
+        (named_type
+          (type_identifier))
+        (named_type
+          (type_identifier))
+        (return_type
+          (named_type
+            (type_identifier)))))
+    (struct_field
+      (identifier)
+      (function_type
+        (return_type
+          (named_type
+            (type_identifier)))))
+    (struct_field
+      (identifier)
+      (function_type
+        (tuple_type
+          (named_type
+            (type_identifier))
+          (named_type
+            (type_identifier)))
+        (return_type
+          (named_type
+            (type_identifier)))))
+    (struct_field
+      (identifier)
+      (function_type
+        (named_type
+          (type_identifier))
+        (return_type
+          (named_type
+            (type_identifier)))
+        (error_type
+          (named_type
+            (type_identifier)))))
+    (struct_field
+      (identifier)
+      (function_type
+        (named_type
+          (type_identifier))
+        (error_type
+          (named_type
+            (type_identifier)))))))
+
+==================
+function type as a return type
+==================
+
+def adder(n: Int) -> (Int -> Int)
+  fn x -> x + n end
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (named_type
+          (type_identifier))))
+    (return_type
+      (function_type
+        (named_type
+          (type_identifier))
+        (return_type
+          (named_type
+            (type_identifier)))))
+    (block
+      (expression_statement
+        (closure
+          (closure_param
+            (identifier))
+          (block
+            (expression_statement
+              (binary_expression
+                (identifier)
+                (identifier)))))))))
+
+==================
+function type across lines
+==================
+
+def build(
+  f: (
+    Int,
+    String
+    -> Bool
+  ),
+) -> Bool
+  f(1, "a")
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (function_type
+          (named_type
+            (type_identifier))
+          (named_type
+            (type_identifier))
+          (return_type
+            (named_type
+              (type_identifier))))))
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (expression_statement
+        (call
+          (identifier)
+          (argument_list
+            (argument
+              (integer))
+            (argument
+              (string))))))))
+
+==================
+closure parameters with a trailing comma
+==================
+
+def f() -> Int
+  add = fn (a, b,) -> a + b end
+  apply((a, b,) -> a + b)
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (assignment
+        (identifier)
+        (closure
+          (closure_param
+            (identifier))
+          (closure_param
+            (identifier))
+          (block
+            (expression_statement
+              (binary_expression
+                (identifier)
+                (identifier))))))
+      (expression_statement
+        (call
+          (identifier)
+          (argument_list
+            (argument
+              (short_closure
+                (closure_param
+                  (identifier))
                 (closure_param
                   (identifier))
                 (binary_expression

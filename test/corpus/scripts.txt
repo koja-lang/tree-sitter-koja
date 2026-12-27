@@ -29,7 +29,7 @@ IO.puts("hello #{name}")
 script mixing statements and declarations
 ==================
 
-fn double(x: Int) -> Int
+def double(x: Int) -> Int
   x * 2
 end
 

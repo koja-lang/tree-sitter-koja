@@ -3,7 +3,7 @@ doc annotation with single-line string
 ==================
 
 @doc "Adds two integers."
-fn add(a: Int, b: Int) -> Int
+def add(a: Int, b: Int) -> Int
   a + b
 end
 
@@ -41,7 +41,7 @@ doc annotation with multiline string
 @doc """
 Returns `true` if both strings have the same content.
 """
-fn eq?(a: String, b: String) -> Bool
+def eq?(a: String, b: String) -> Bool
   a == b
 end
 
@@ -79,7 +79,7 @@ stacked annotations on separate lines
 extend String
   @doc "Low-level hash entry point."
   @intrinsic
-  fn hash(self) -> Int
+  def hash(self) -> Int
 end
 
 ---
@@ -108,7 +108,7 @@ inline annotations
 
 struct FFI
   @link "argon2" @extern "C"
-  fn argon2_hash(cost: Int32) -> Int32
+  def argon2_hash(cost: Int32) -> Int32
 end
 
 ---
@@ -139,7 +139,7 @@ doc false suppresses documentation
 ==================
 
 @doc false
-fn internal_helper() -> Int
+def internal_helper() -> Int
   42
 end
 
@@ -165,7 +165,7 @@ test annotation on function
 
 struct URITest
   @test "parses a full absolute URI"
-  fn parse_full(self) -> Result<(), String>
+  def parse_full(self) -> Result<(), String>
     Result.Ok(())
   end
 end

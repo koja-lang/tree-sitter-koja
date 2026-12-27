@@ -32,50 +32,29 @@ const PREC = {
   type_args: 11,
 };
 
-// Keywords that are reserved per `koja/grammar.ebnf` § 18.
-const RESERVED = [
-  "after",
-  "alias",
-  "as",
-  "assert",
-  "break",
-  "builtin",
-  "cond",
-  "const",
-  "else",
-  "end",
-  "enum",
-  "extend",
-  "fail",
-  "false",
-  "fn",
-  "for",
-  "if",
-  "impl",
-  "in",
-  "loop",
-  "match",
-  "not",
-  "priv",
-  "protocol",
-  "receive",
-  "rescue",
-  "return",
-  "self",
-  "spawn",
-  "struct",
-  "test",
-  "true",
-  "try",
-  "type",
-  "unless",
-  "when",
-  "while",
+// Every binary operator with its precedence, lowest first.
+const BINARY_OPS = [
+  ["or", PREC.or],
+  ["and", PREC.and],
+  ["==", PREC.cmp],
+  ["!=", PREC.cmp],
+  ["<", PREC.cmp],
+  [">", PREC.cmp],
+  ["<=", PREC.cmp],
+  [">=", PREC.cmp],
+  ["+", PREC.add],
+  ["-", PREC.add],
+  ["<>", PREC.add],
+  ["*", PREC.mul],
+  ["/", PREC.mul],
+  ["%", PREC.mul],
 ];
 
-// Identifier regex (lowercase-leading per EBNF). The `?` and `!` suffixes
-// match the language's "predicate" and "bang" function-naming conventions.
-const IDENT = /[a-z_][a-zA-Z0-9_]*[?!]?/;
+const WORD_OPS = new Set(["or", "and"]);
+
+// An identifier starts with a lowercase letter or `_`. A `?` is an
+// identifier character, as in the predicate name `empty?`.
+const IDENT = /[a-z_][a-zA-Z0-9_?]*/;
 
 // PascalCase type identifier (struct/enum/protocol/package names).
 // The `_` is permitted to support ALL_CAPS module-level constants like
@@ -115,7 +94,7 @@ module.exports = grammar({
     [$.block],
 
     // ─── Function & closure ambiguities ────────────────────────────
-    // `fn name(...)` is structurally ambiguous: `(...)` could be the
+    // `def name(...)` is structurally ambiguous. `(...)` could be the
     // parameter list of a function declaration or the start of the
     // body's first expression (`(x) -> y` short closure, `()` unit).
     // The dynamic precedence on `parameters` makes the function-
@@ -132,13 +111,11 @@ module.exports = grammar({
     // the closing paren (`->` vs `=` vs neither) settles it.
     [$.closure_param, $._tuple_binding_element],
     [$.closure_param, $._tuple_binding_element, $._primary_expr],
-    [$._tuple_binding_element, $._primary_expr],
     // Bodyless `@extern` / `@intrinsic` declarations overlap with
     // their full-body counterparts until an `end` clarifies. The
     // dynamic precedences (`+10` on full forms, `-10` on extern)
     // pick the right one.
     [$.function_declaration, $.extern_function_declaration],
-    [$.priv_function, $.extern_function_declaration],
     // Protocol methods come in bodyless signature and full
     // (default-impl) flavours. Same pattern as above.
     [$.protocol_method],
@@ -192,7 +169,6 @@ module.exports = grammar({
         $.impl_block,
         $.extend_block,
         $.function_declaration,
-        $.priv_function,
         $.test_declaration,
         $.const_declaration,
         $.type_alias_declaration,
@@ -204,16 +180,13 @@ module.exports = grammar({
     // newlines (e.g. `@doc "..."\n@intrinsic\nfn empty?(self) -> Bool`).
     annotated_declaration: ($) =>
       seq(
-        $._annotation,
-        repeat(seq(optional($._newline), $._annotation)),
-        optional($._newline),
+        ...annotationStack($),
         choice(
           $.struct_declaration,
           $.enum_declaration,
           $.builtin_declaration,
           $.protocol_declaration,
           $.function_declaration,
-          $.priv_function,
           $.extern_function_declaration,
           $.const_declaration,
           $.type_alias_declaration,
@@ -223,8 +196,6 @@ module.exports = grammar({
     // ====================================================================
     // 2. Annotations
     // ====================================================================
-
-    _annotation: ($) => $.annotation,
 
     annotation: ($) =>
       seq(
@@ -246,8 +217,7 @@ module.exports = grammar({
       seq(
         optional("priv"),
         "struct",
-        repeat(seq(field("owner", $.type_identifier), ".")),
-        field("name", $.type_identifier),
+        ...declName($),
         optional(field("type_parameters", $.type_parameters)),
         optional(seq(":", field("conformances", $.conformance_list))),
         optional($._newline),
@@ -264,20 +234,7 @@ module.exports = grammar({
         repeat(seq(",", optional($._newline), $._type_expression)),
       ),
 
-    // Nested type, protocol, and constant declarations are sugar for
-    // the dotted-path top-level form.
-    _struct_member: ($) =>
-      choice(
-        $.struct_field,
-        $.function_declaration,
-        $.priv_function,
-        $.test_declaration,
-        $.const_declaration,
-        $.struct_declaration,
-        $.enum_declaration,
-        $.protocol_declaration,
-        $.annotated_declaration,
-      ),
+    _struct_member: ($) => choice($.struct_field, ...nestedDecls($)),
 
     struct_field: ($) =>
       seq(
@@ -296,8 +253,7 @@ module.exports = grammar({
       seq(
         optional("priv"),
         "enum",
-        repeat(seq(field("owner", $.type_identifier), ".")),
-        field("name", $.type_identifier),
+        ...declName($),
         optional(field("type_parameters", $.type_parameters)),
         optional(seq(":", field("conformances", $.conformance_list))),
         optional($._newline),
@@ -305,38 +261,15 @@ module.exports = grammar({
         "end",
       ),
 
-    _enum_member: ($) =>
-      choice(
-        $.enum_variant,
-        $.function_declaration,
-        $.priv_function,
-        $.test_declaration,
-        $.const_declaration,
-        $.struct_declaration,
-        $.enum_declaration,
-        $.protocol_declaration,
-        $.annotated_declaration,
-      ),
+    _enum_member: ($) => choice($.enum_variant, ...nestedDecls($)),
 
     enum_variant: ($) =>
       seq(
         field("name", $.type_identifier),
         optional(
           choice(
-            seq(
-              "(",
-              commaSep(optional($._newline), $._type_expression),
-              optional($._newline),
-              ")",
-            ),
-            seq(
-              "{",
-              optional($._newline),
-              commaSep(optional($._newline), $.struct_field),
-              optional(","),
-              optional($._newline),
-              "}",
-            ),
+            seq(...commaList($, "(", $._type_expression, ")")),
+            seq(...commaList($, "{", $.struct_field, "}")),
           ),
         ),
       ),
@@ -350,8 +283,7 @@ module.exports = grammar({
     builtin_declaration: ($) =>
       seq(
         "builtin",
-        repeat(seq(field("owner", $.type_identifier), ".")),
-        field("name", $.type_identifier),
+        ...declName($),
         optional(field("type_parameters", $.type_parameters)),
         optional($._newline),
         repeat(seq($._builtin_member, optional($._newline))),
@@ -359,13 +291,7 @@ module.exports = grammar({
       ),
 
     _builtin_member: ($) =>
-      choice(
-        $.function_declaration,
-        $.priv_function,
-        $.test_declaration,
-        $.const_declaration,
-        $.annotated_declaration,
-      ),
+      choice(...commonMembers($), $.const_declaration, $.annotated_declaration),
 
     // ====================================================================
     // 6. Protocol
@@ -377,8 +303,7 @@ module.exports = grammar({
       seq(
         optional("priv"),
         "protocol",
-        repeat(seq(field("owner", $.type_identifier), ".")),
-        field("name", $.type_identifier),
+        ...declName($),
         optional(field("type_parameters", $.type_parameters)),
         optional($._newline),
         repeat(
@@ -391,15 +316,10 @@ module.exports = grammar({
       ),
 
     annotated_protocol_method: ($) =>
-      seq(
-        $._annotation,
-        repeat(seq(optional($._newline), $._annotation)),
-        optional($._newline),
-        $.protocol_method,
-      ),
+      seq(...annotationStack($), $.protocol_method),
 
     // Protocol methods come in two flavours: bodyless signatures
-    // (`fn name(...) -> Type`) and default implementations with a
+    // (`def name(...) -> Type`) and default implementations with a
     // trailing `end`. We split them into explicit alternatives so the
     // bodyless form can't accidentally swallow the *next* method's
     // body or the surrounding protocol's `end`. GLR (via the
@@ -440,9 +360,7 @@ module.exports = grammar({
 
     _impl_member: ($) =>
       choice(
-        $.function_declaration,
-        $.priv_function,
-        $.test_declaration,
+        ...commonMembers($),
         $.type_alias_declaration,
         $.annotated_declaration,
       ),
@@ -457,20 +375,20 @@ module.exports = grammar({
     // 8. Function
     // ====================================================================
 
-    // Public function with a body. `prec.dynamic(10)` makes this
+    // Function with a body. `prec.dynamic(10)` makes this
     // interpretation win over the bodyless
     // `extern_function_declaration` whenever an `end` keyword is
     // reachable.
     function_declaration: ($) =>
-      prec.dynamic(10, seq(...fnHeader($), ...blockBody($), "end")),
-
-    priv_function: ($) =>
-      prec.dynamic(10, seq("priv", ...fnHeader($), ...blockBody($), "end")),
+      prec.dynamic(
+        10,
+        seq(optional("priv"), ...fnHeader($), ...blockBody($), "end"),
+      ),
 
     // Bodyless declaration used under `@extern` / `@intrinsic`. The
-    // negative dynamic precedence makes the full-body forms above win
+    // negative dynamic precedence makes the full-body form above win
     // whenever an `end` keyword follows. The optional `priv` covers
-    // stdlib FFI declarations like `priv fn evp_sha1 -> CPtr<UInt8>`.
+    // stdlib FFI declarations like `priv def evp_sha1 -> CPtr<UInt8>`.
     extern_function_declaration: ($) =>
       prec.dynamic(-10, seq(optional("priv"), ...fnHeader($))),
 
@@ -484,21 +402,7 @@ module.exports = grammar({
     // body expression (parenthesised_expression / short_closure /
     // unit_literal), GLR explores all branches and we prefer this one.
     parameters: ($) =>
-      prec.dynamic(
-        20,
-        seq(
-          "(",
-          optional($._newline),
-          optional(
-            seq(
-              commaSep1(optional($._newline), $._param_or_self),
-              optional(","),
-            ),
-          ),
-          optional($._newline),
-          ")",
-        ),
-      ),
+      prec.dynamic(20, seq(...commaList($, "(", $._param_or_self, ")"))),
 
     _param_or_self: ($) => choice($.parameter, $.self_parameter),
 
@@ -533,19 +437,27 @@ module.exports = grammar({
         $.unit_type,
       ),
 
+    // `(A, B -> R ! E)`. The parameter types are direct children. The
+    // comma list has the same shape as the one in `tuple_type`, so the
+    // parser needs no conflict to tell the two apart before `->`. Keep
+    // the two lists the same. A type with no success type,
+    // `(A -> ! E)`, has a bare `->` and only the `error_type` field.
     function_type: ($) =>
       seq(
-        "fn",
         "(",
         optional($._newline),
-        optional(commaSep(optional($._newline), $.fn_type_parameter)),
+        optional(commaSep1(optional($._newline), $._type_expression)),
+        optional($._newline),
+        choice(
+          seq(
+            field("return_type", $.return_type),
+            optional(field("error_type", $.error_type)),
+          ),
+          seq("->", field("error_type", $.error_type)),
+        ),
         optional($._newline),
         ")",
-        "->",
-        $._type_expression,
       ),
-
-    fn_type_parameter: ($) => $._type_expression,
 
     generic_type: ($) =>
       prec(
@@ -587,12 +499,10 @@ module.exports = grammar({
     // a type, so at least one comma is required.
     tuple_type: ($) =>
       seq(
-        "(",
-        optional($._newline),
-        $._type_expression,
-        repeat1(seq(",", optional($._newline), $._type_expression)),
-        optional($._newline),
-        ")",
+        ...commaList($, "(", $._type_expression, ")", {
+          min: 2,
+          trailing: false,
+        }),
       ),
 
     unit_type: ($) => seq("(", ")"),
@@ -621,8 +531,7 @@ module.exports = grammar({
       seq(
         optional("priv"),
         "const",
-        repeat(seq(field("owner", $.type_identifier), ".")),
-        field("name", choice($.identifier, $.type_identifier)),
+        ...declName($, choice($.identifier, $.type_identifier)),
         optional(seq(":", field("type", $._type_expression))),
         "=",
         field("value", $._expression),
@@ -708,9 +617,10 @@ module.exports = grammar({
     // `_newline` between the operator and the right-hand expression.
     assignment: ($) =>
       choice(
-        // Typed binding: `name: Type = expr`
+        // Typed binding `name: Type = expr`. A wildcard target
+        // (`_: Type = expr`) discards the value.
         seq(
-          field("target", $.identifier),
+          field("target", choice($.identifier, $.wildcard)),
           ":",
           field("type", $._type_expression),
           "=",
@@ -742,7 +652,7 @@ module.exports = grammar({
     compound_assignment: ($) =>
       seq(
         field("target", $._lvalue),
-        field("operator", choice("+=", "-=", "*=", "/=", "%=")),
+        field("operator", choice("+=", "-=", "*=", "/=")),
         optional($._newline),
         field("value", $._expression),
       ),
@@ -751,12 +661,10 @@ module.exports = grammar({
 
     tuple_binding: ($) =>
       seq(
-        "(",
-        optional($._newline),
-        $._tuple_binding_element,
-        repeat1(seq(",", optional($._newline), $._tuple_binding_element)),
-        optional($._newline),
-        ")",
+        ...commaList($, "(", $._tuple_binding_element, ")", {
+          min: 2,
+          trailing: false,
+        }),
       ),
 
     _tuple_binding_element: ($) =>
@@ -777,8 +685,9 @@ module.exports = grammar({
         $._postfix_expr,
       ),
 
-    // `expr rescue e -> handler`. Binds loosest and chains left. The
-    // scanner suppresses the newline before a line-leading `rescue`.
+    // `expr rescue e -> handler end`. Binds loosest and chains left. The
+    // handler is a block that closes with `end`. The scanner suppresses
+    // the newline before a line-leading `rescue`.
     rescue_expression: ($) =>
       prec.left(
         PREC.rescue,
@@ -787,8 +696,8 @@ module.exports = grammar({
           "rescue",
           field("binder", choice($.identifier, $.wildcard)),
           "->",
-          optional($._newline),
-          field("handler", $._expression),
+          ...blockBody($, "handler"),
+          "end",
         ),
       ),
 
@@ -808,18 +717,12 @@ module.exports = grammar({
       ),
 
     _closure_params_short: ($) =>
-      choice(
-        $.closure_param,
-        seq("(", commaSep(optional($._newline), $.closure_param), ")"),
-      ),
+      choice($.closure_param, seq(...commaList($, "(", $.closure_param, ")"))),
 
     closure_param: ($) =>
-      choice(
-        $.wildcard,
-        seq(
-          field("name", $.identifier),
-          optional(seq(":", field("type", $._type_expression))),
-        ),
+      seq(
+        choice(field("name", $.identifier), $.wildcard),
+        optional(seq(":", field("type", $._type_expression))),
       ),
 
     // The scanner suppresses newlines after `?` and `:` (mirroring the
@@ -841,65 +744,16 @@ module.exports = grammar({
         ),
       ),
 
+    // A word operator takes the `operator` node name so a query can
+    // capture it. A symbol operator stays an anonymous token.
     binary_expression: ($) =>
       choice(
-        ...[
-          ["or", PREC.or],
-          ["and", PREC.and],
-        ].map(([op, p]) =>
+        ...BINARY_OPS.map(([op, p]) =>
           prec.left(
             p,
             seq(
               field("left", $._expression),
-              field("operator", alias(op, $.operator)),
-              optional($._newline),
-              field("right", $._expression),
-            ),
-          ),
-        ),
-        ...[
-          ["==", PREC.cmp],
-          ["!=", PREC.cmp],
-          ["<", PREC.cmp],
-          [">", PREC.cmp],
-          ["<=", PREC.cmp],
-          [">=", PREC.cmp],
-        ].map(([op, p]) =>
-          prec.left(
-            p,
-            seq(
-              field("left", $._expression),
-              field("operator", op),
-              optional($._newline),
-              field("right", $._expression),
-            ),
-          ),
-        ),
-        ...[
-          ["+", PREC.add],
-          ["-", PREC.add],
-          ["<>", PREC.add],
-        ].map(([op, p]) =>
-          prec.left(
-            p,
-            seq(
-              field("left", $._expression),
-              field("operator", op),
-              optional($._newline),
-              field("right", $._expression),
-            ),
-          ),
-        ),
-        ...[
-          ["*", PREC.mul],
-          ["/", PREC.mul],
-          ["%", PREC.mul],
-        ].map(([op, p]) =>
-          prec.left(
-            p,
-            seq(
-              field("left", $._expression),
-              field("operator", op),
+              field("operator", WORD_OPS.has(op) ? alias(op, $.operator) : op),
               optional($._newline),
               field("right", $._expression),
             ),
@@ -955,16 +809,7 @@ module.exports = grammar({
         ),
       ),
 
-    argument_list: ($) =>
-      seq(
-        "(",
-        optional($._newline),
-        optional(
-          seq(commaSep1(optional($._newline), $.argument), optional(",")),
-        ),
-        optional($._newline),
-        ")",
-      ),
+    argument_list: ($) => seq(...commaList($, "(", $.argument, ")")),
 
     argument: ($) =>
       choice(
@@ -1024,12 +869,7 @@ module.exports = grammar({
     // parenthesized_expression; the comma is what makes a tuple.
     tuple: ($) =>
       seq(
-        "(",
-        optional($._newline),
-        $._expression,
-        repeat1(seq(",", optional($._newline), $._expression)),
-        optional($._newline),
-        ")",
+        ...commaList($, "(", $._expression, ")", { min: 2, trailing: false }),
       ),
 
     unit_literal: ($) => seq("(", ")"),
@@ -1039,15 +879,7 @@ module.exports = grammar({
     // ====================================================================
 
     struct_construction: ($) =>
-      seq(
-        field("type", $.named_type),
-        "{",
-        optional($._newline),
-        commaSep(optional($._newline), $.field_init),
-        optional(","),
-        optional($._newline),
-        "}",
-      ),
+      seq(field("type", $.named_type), ...commaList($, "{", $.field_init, "}")),
 
     field_init: ($) =>
       seq(
@@ -1068,21 +900,8 @@ module.exports = grammar({
           field("variant", $.type_identifier),
           optional(
             choice(
-              seq(
-                "(",
-                optional($._newline),
-                commaSep(optional($._newline), $._expression),
-                optional($._newline),
-                ")",
-              ),
-              seq(
-                "{",
-                optional($._newline),
-                commaSep(optional($._newline), $.field_init),
-                optional(","),
-                optional($._newline),
-                "}",
-              ),
+              seq(...commaList($, "(", $._expression, ")")),
+              seq(...commaList($, "{", $.field_init, "}")),
             ),
           ),
         ),
@@ -1102,15 +921,13 @@ module.exports = grammar({
     // 14. Closures
     // ====================================================================
 
+    // Block closure `fn params -> body end`. The head is the same as
+    // the head of a short closure, and `fn -> body end` has no head.
     closure: ($) =>
       seq(
         "fn",
-        "(",
-        optional($._newline),
-        optional(commaSep1(optional($._newline), $.closure_param)),
-        optional($._newline),
-        ")",
-        optional(field("return_type", $.return_type)),
+        optional(field("parameters", $._closure_params_short)),
+        "->",
         ...blockBody($),
         "end",
       ),
@@ -1262,21 +1079,8 @@ module.exports = grammar({
         field("variant", $.type_identifier),
         optional(
           choice(
-            seq(
-              "(",
-              optional($._newline),
-              commaSep(optional($._newline), $._pattern),
-              optional($._newline),
-              ")",
-            ),
-            seq(
-              "{",
-              optional($._newline),
-              commaSep(optional($._newline), $.field_pattern),
-              optional(","),
-              optional($._newline),
-              "}",
-            ),
+            seq(...commaList($, "(", $._pattern, ")")),
+            seq(...commaList($, "{", $.field_pattern, "}")),
           ),
         ),
       ),
@@ -1284,12 +1088,7 @@ module.exports = grammar({
     struct_pattern: ($) =>
       seq(
         field("type", $.type_identifier),
-        "{",
-        optional($._newline),
-        commaSep(optional($._newline), $.field_pattern),
-        optional(","),
-        optional($._newline),
-        "}",
+        ...commaList($, "{", $.field_pattern, "}"),
       ),
 
     // `Foo(a, b)`, `Foo()`, or just `Foo` (bare unit-variant
@@ -1298,35 +1097,13 @@ module.exports = grammar({
     constructor_pattern: ($) =>
       seq(
         field("name", $.type_identifier),
-        optional(
-          seq(
-            "(",
-            optional($._newline),
-            commaSep(optional($._newline), $._pattern),
-            optional($._newline),
-            ")",
-          ),
-        ),
+        optional(seq(...commaList($, "(", $._pattern, ")"))),
       ),
 
-    list_pattern: ($) =>
-      seq(
-        "[",
-        optional($._newline),
-        optional(commaSep1(optional($._newline), $._pattern)),
-        optional($._newline),
-        "]",
-      ),
+    list_pattern: ($) => seq(...commaList($, "[", $._pattern, "]")),
 
     tuple_pattern: ($) =>
-      seq(
-        "(",
-        optional($._newline),
-        $._pattern,
-        repeat1(seq(",", optional($._newline), $._pattern)),
-        optional($._newline),
-        ")",
-      ),
+      seq(...commaList($, "(", $._pattern, ")", { min: 2, trailing: false })),
 
     field_pattern: ($) =>
       seq(field("name", $.identifier), ":", field("pattern", $._pattern)),
@@ -1335,23 +1112,11 @@ module.exports = grammar({
     // 17. Binary / bitstring literals
     // ====================================================================
 
-    binary_literal: ($) =>
-      seq(
-        "<<",
-        optional($._newline),
-        optional(commaSep1(optional($._newline), $.binary_segment)),
-        optional($._newline),
-        ">>",
-      ),
+    binary_literal: ($) => binarySegments($),
 
-    binary_pattern: ($) =>
-      seq(
-        "<<",
-        optional($._newline),
-        optional(commaSep1(optional($._newline), $.binary_segment)),
-        optional($._newline),
-        ">>",
-      ),
+    // A binary pattern has the same syntax as a binary literal. The
+    // node name tells a query which one it is.
+    binary_pattern: ($) => binarySegments($),
 
     // The wildcard value form only makes sense in patterns (`<<_::8>>`),
     // but the segment rule is shared with literals; accepting the
@@ -1384,34 +1149,22 @@ module.exports = grammar({
       choice($.integer, $.float, $.boolean, $.string, $.multiline_string),
 
     integer: ($) =>
-      choice(/[0-9][0-9_]*/, /0x[0-9a-fA-F][0-9a-fA-F_]*/, /0b[01][01_]*/),
+      choice(
+        /[0-9][0-9_]*/,
+        /0[xX][0-9a-fA-F][0-9a-fA-F_]*/,
+        /0[bB][01][01_]*/,
+      ),
 
     float: ($) => /[0-9][0-9_]*\.[0-9][0-9_]*/,
 
     boolean: ($) => choice("true", "false"),
 
-    list: ($) =>
-      seq(
-        "[",
-        optional($._newline),
-        optional(
-          seq(commaSep1(optional($._newline), $._expression), optional(",")),
-        ),
-        optional($._newline),
-        "]",
-      ),
+    list: ($) => seq(...commaList($, "[", $._expression, "]")),
 
     map: ($) =>
       choice(
         seq("[", optional($._newline), ":", optional($._newline), "]"),
-        seq(
-          "[",
-          optional($._newline),
-          commaSep1(optional($._newline), $.map_entry),
-          optional(","),
-          optional($._newline),
-          "]",
-        ),
+        seq(...commaList($, "[", $.map_entry, "]", { min: 1 })),
       ),
 
     map_entry: ($) =>
@@ -1440,7 +1193,7 @@ module.exports = grammar({
         $._mstring_close,
       ),
 
-    escape: ($) => /\\["\\nrt#0]/,
+    escape: ($) => /\\["\\nrt#]/,
 
     interpolation: ($) =>
       seq(
@@ -1471,9 +1224,55 @@ module.exports = grammar({
 // Grammar helpers
 // ─────────────────────────────────────────────────────────────────────
 
-// `fn name[<T>][(p)] [-> R] [! E]` — the prefix shared by every
+// The members that every type body admits.
+function commonMembers($) {
+  return [$.function_declaration, $.test_declaration];
+}
+
+// The members that a struct body and an enum body share. A nested
+// type, protocol, or constant declaration is sugar for the dotted-path
+// top-level form.
+function nestedDecls($) {
+  return [
+    ...commonMembers($),
+    $.const_declaration,
+    $.struct_declaration,
+    $.enum_declaration,
+    $.protocol_declaration,
+    $.annotated_declaration,
+  ];
+}
+
+// The owner path and the name of a declaration, as in
+// `struct Process.CrashInfo`. Each owner segment has its own field so
+// a `name` query captures only the declared leaf. Returns an array
+// (see `fnHeader`).
+function declName($, name = $.type_identifier) {
+  return [
+    repeat(seq(field("owner", $.type_identifier), ".")),
+    field("name", name),
+  ];
+}
+
+// One or more annotations before a declaration, on one line or on
+// stacked lines. Returns an array (see `fnHeader`).
+function annotationStack($) {
+  return [
+    $.annotation,
+    repeat(seq(optional($._newline), $.annotation)),
+    optional($._newline),
+  ];
+}
+
+// The `<<seg, seg>>` body that `binary_literal` and `binary_pattern`
+// share.
+function binarySegments($) {
+  return seq(...commaList($, "<<", $.binary_segment, ">>"));
+}
+
+// `def name[<T>][(p)] [-> R] [! E]` is the prefix shared by every
 // function-like declaration form (function_declaration,
-// priv_function, extern_function_declaration, protocol_method).
+// extern_function_declaration, protocol_method).
 // Returns an array of grammar fragments meant to be spread into the
 // calling `seq(...)` call so the resulting state machine is flat
 // (nested `seq` nodes can confuse tree-sitter's GLR exploration).
@@ -1483,7 +1282,7 @@ module.exports = grammar({
 // lets long signatures wrap. No newline between `-> T` and `! E`.
 function fnHeader($) {
   return [
-    "fn",
+    "def",
     field("name", $.identifier),
     optional(field("type_parameters", $.type_parameters)),
     optional(field("parameters", $.parameters)),
@@ -1507,8 +1306,19 @@ function blockBody($, fieldName = "body") {
   ];
 }
 
-function commaSep(sep, rule) {
-  return optional(commaSep1(sep, rule));
+// A comma list between `open` and `close`. A newline can follow the
+// opener and each comma, and can come before the closer. `min` is the
+// least number of items and is 0, 1, or 2. `trailing` permits one
+// comma after the last item. The language permits it in every list
+// except a tuple, the parameters of a function type, and a `<...>`
+// list. Returns an array (see `fnHeader`).
+function commaList($, open, item, close, { min = 0, trailing = true } = {}) {
+  const newline = optional($._newline);
+  const next = seq(",", newline, item);
+  const items = [item, min < 2 ? repeat(next) : repeat1(next)];
+  if (trailing) items.push(optional(","));
+  const body = min === 0 ? [optional(seq(...items))] : items;
+  return [open, newline, ...body, newline, close];
 }
 
 function commaSep1(sep, rule) {
