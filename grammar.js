@@ -1068,9 +1068,16 @@ module.exports = grammar({
     binding_pattern: ($) => $.identifier,
 
     // Use `_primary_type` (non-union) here so the `|` after the type
-    // unambiguously belongs to `or_pattern`, not a type union.
+    // unambiguously belongs to `or_pattern`, not a type union. A
+    // wildcard name (`_: Type`) discards the value. The `name` field
+    // holds the `wildcard`, as the name of `Pattern::TypedBinding`
+    // holds the `_` in the reference parser.
     typed_binding_pattern: ($) =>
-      seq(field("name", $.identifier), ":", field("type", $._primary_type)),
+      seq(
+        field("name", choice($.identifier, $.wildcard)),
+        ":",
+        field("type", $._primary_type),
+      ),
 
     enum_pattern: ($) =>
       seq(
