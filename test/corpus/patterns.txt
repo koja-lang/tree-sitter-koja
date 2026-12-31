@@ -99,6 +99,56 @@ end
                   (identifier))))))))))
 
 ==================
+typed binding pattern with a wildcard name
+==================
+
+def f(x: Int | String) -> String
+  match x
+    _: Int -> "int"
+    _: String -> "string"
+  end
+end
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (union_type
+          (named_type
+            (type_identifier))
+          (named_type
+            (type_identifier)))))
+    (return_type
+      (named_type
+        (type_identifier)))
+    (block
+      (expression_statement
+        (match_expression
+          (identifier)
+          (match_arm
+            (or_pattern
+              (typed_binding_pattern
+                (wildcard)
+                (named_type
+                  (type_identifier))))
+            (block
+              (expression_statement
+                (string))))
+          (match_arm
+            (or_pattern
+              (typed_binding_pattern
+                (wildcard)
+                (named_type
+                  (type_identifier))))
+            (block
+              (expression_statement
+                (string)))))))))
+
+==================
 enum patterns with two and three path segments
 ==================
 
